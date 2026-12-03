@@ -48,10 +48,29 @@ hollylist-database/
 
 | Table | Contenu |
 |---|---|
-| `peoples` | Les proches d'un utilisateur : prénom, nom, date de naissance |
-| `gifts` | Les cadeaux d'un proche : nom, description, année, prix, lien |
+| `peoples` | Les proches d'un utilisateur : nom, date de naissance, description, ce qu'ils aiment et n'aiment pas |
+| `events` | Les événements d'un utilisateur : Noël, les anniversaires, un mariage... datés ou non |
+| `event_peoples` | Les proches concernés par chaque événement |
+| `gifts` | Les cadeaux d'un proche : nom, description, événement, année, prix, lien, achat |
+| `app_locks` | Le code de l'application de chaque utilisateur (son empreinte, jamais le code) |
+| `push_subscriptions` | Les navigateurs qui reçoivent les rappels |
+| `sent_reminders` | Les rappels déjà envoyés à ces navigateurs |
 
-Chaque ligne porte le `user_id` de son propriétaire, l'identifiant de l'utilisateur chez Floraccess. La base garantit elle-même qu'un cadeau appartient à un proche **du même utilisateur** (clé étrangère sur `(people_id, user_id)`) : même une erreur de l'API ne pourrait pas rattacher un cadeau au proche d'un autre utilisateur. Supprimer un proche supprime ses cadeaux.
+```mermaid
+erDiagram
+    peoples ||--o{ event_peoples : "est concerné par"
+    events ||--o{ event_peoples : "concerne"
+    peoples ||--o{ gifts : "reçoit"
+    events |o--o{ gifts : "est l'occasion de"
+    events ||--o{ sent_reminders : "est annoncé par"
+```
+
+Chaque ligne porte le `user_id` de son propriétaire, l'identifiant de l'utilisateur chez Floraccess. La base garantit elle-même qu'un cadeau appartient à un proche et à un événement **du même utilisateur** (clés étrangères sur `(people_id, user_id)` et `(event_id, user_id)`) : même une erreur de l'API ne pourrait pas rattacher un cadeau au proche d'un autre utilisateur. Supprimer un proche supprime ses cadeaux. Supprimer un événement garde ses cadeaux, sans événement.
+
+Deux choses à savoir :
+
+- **Un cadeau sans année et sans achat est une idée.** Avec un événement et une année, il est prévu. `purchase_date` peut être dans le futur : c'est `is_purchased` qui dit si l'achat est fait.
+- **Les dates ne sont pas toutes dans la base.** Celle d'un anniversaire est `peoples.date_of_birth`, celle de Noël ou de la fête des mères est calculée par l'API. `events.event_date` ne sert qu'aux autres événements, et reste vide tant que personne ne connaît la date. Sans l'année de naissance (`is_birth_year_known`), seuls le jour et le mois de `date_of_birth` sont justes.
 
 Le schéma complet, tel que dbmate le voit, est dans [db/schema.sql](db/schema.sql).
 
