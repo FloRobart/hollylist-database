@@ -55,6 +55,9 @@ hollylist-database/
 | `app_locks` | Le code de l'application de chaque utilisateur (son empreinte, jamais le code) |
 | `push_subscriptions` | Les navigateurs qui reçoivent les rappels |
 | `sent_reminders` | Les rappels déjà envoyés à ces navigateurs |
+| `wishes` | La liste d'envies d'un utilisateur : ce qu'il aimerait recevoir |
+| `wishlist_shares` | Le lien secret qui partage la liste d'envies (son jeton), et le nom montré aux proches |
+| `wish_reservations` | Les envies réservées par les proches, cachées à l'utilisateur. Seule l'empreinte de la clé d'annulation est gardée |
 
 ```mermaid
 erDiagram
@@ -63,9 +66,10 @@ erDiagram
     peoples ||--o{ gifts : "reçoit"
     events |o--o{ gifts : "est l'occasion de"
     events ||--o{ sent_reminders : "est annoncé par"
+    wishes ||--o| wish_reservations : "est réservée par"
 ```
 
-Chaque ligne porte le `user_id` de son propriétaire, l'identifiant de l'utilisateur chez Floraccess. La base garantit elle-même qu'un cadeau appartient à un proche et à un événement **du même utilisateur** (clés étrangères sur `(people_id, user_id)` et `(event_id, user_id)`) : même une erreur de l'API ne pourrait pas rattacher un cadeau au proche d'un autre utilisateur. Supprimer un proche supprime ses cadeaux. Supprimer un événement garde ses cadeaux, sans événement.
+Chaque ligne porte le `user_id` de son propriétaire, l'identifiant de l'utilisateur chez Floraccess. La base garantit elle-même qu'un cadeau appartient à un proche et à un événement **du même utilisateur** (clés étrangères sur `(people_id, user_id)` et `(event_id, user_id)`) : même une erreur de l'API ne pourrait pas rattacher un cadeau au proche d'un autre utilisateur. Supprimer un proche supprime ses cadeaux. Supprimer un événement garde ses cadeaux, sans événement. De même, une réservation ne peut porter que sur une envie du même utilisateur (`(wish_id, user_id)`), et disparaît avec elle.
 
 Deux choses à savoir :
 
