@@ -55,8 +55,9 @@ hollylist-database/
 | `app_locks` | Le code de l'application de chaque utilisateur (son empreinte, jamais le code) |
 | `push_subscriptions` | Les navigateurs qui reçoivent les rappels |
 | `sent_reminders` | Les rappels déjà envoyés à ces navigateurs |
-| `wishes` | La liste d'envies d'un utilisateur : ce qu'il aimerait recevoir |
-| `wishlist_shares` | Le lien secret qui partage la liste d'envies (son jeton), et le nom montré aux proches |
+| `wishlists` | Les listes d'envies d'un utilisateur : chacune pour un événement d'une année (Noël 2026, une crémaillère...), ou pour toute l'année |
+| `wishes` | Les envies d'une liste : ce que l'utilisateur aimerait recevoir |
+| `wishlist_shares` | Le lien secret qui partage une liste d'envies (son jeton), sa date d'expiration facultative, et le nom montré aux proches |
 | `wish_reservations` | Les envies réservées par les proches, cachées à l'utilisateur. Seule l'empreinte de la clé d'annulation est gardée |
 
 ```mermaid
@@ -66,15 +67,17 @@ erDiagram
     peoples ||--o{ gifts : "reçoit"
     events |o--o{ gifts : "est l'occasion de"
     events ||--o{ sent_reminders : "est annoncé par"
+    wishlists ||--o{ wishes : "contient"
+    wishlists ||--o| wishlist_shares : "est partagée par"
     wishes ||--o| wish_reservations : "est réservée par"
 ```
 
-Chaque ligne porte le `user_id` de son propriétaire, l'identifiant de l'utilisateur chez Floraccess. La base garantit elle-même qu'un cadeau appartient à un proche et à un événement **du même utilisateur** (clés étrangères sur `(people_id, user_id)` et `(event_id, user_id)`) : même une erreur de l'API ne pourrait pas rattacher un cadeau au proche d'un autre utilisateur. Supprimer un proche supprime ses cadeaux. Supprimer un événement garde ses cadeaux, sans événement. De même, une réservation ne peut porter que sur une envie du même utilisateur (`(wish_id, user_id)`), et disparaît avec elle.
+Chaque ligne porte le `user_id` de son propriétaire, l'identifiant de l'utilisateur chez Floraccess. La base garantit elle-même qu'un cadeau appartient à un proche et à un événement **du même utilisateur** (clés étrangères sur `(people_id, user_id)` et `(event_id, user_id)`) : même une erreur de l'API ne pourrait pas rattacher un cadeau au proche d'un autre utilisateur. Supprimer un proche supprime ses cadeaux. Supprimer un événement garde ses cadeaux, sans événement. De même, une envie et un lien de partage appartiennent à une liste du même utilisateur (`(wishlist_id, user_id)`), et une réservation à une envie du même utilisateur (`(wish_id, user_id)`). Supprimer une liste supprime ses envies, son lien et leurs réservations.
 
 Deux choses à savoir :
 
 - **Un cadeau sans année et sans achat est une idée.** Avec un événement et une année, il est prévu. `purchase_date` peut être dans le futur : c'est `is_purchased` qui dit si l'achat est fait.
-- **Les dates ne sont pas toutes dans la base.** Celle d'un anniversaire est `peoples.date_of_birth`, celle de Noël ou de la fête des mères est calculée par l'API. `events.event_date` ne sert qu'aux autres événements, et reste vide tant que personne ne connaît la date. Sans l'année de naissance (`is_birth_year_known`), seuls le jour et le mois de `date_of_birth` sont justes.
+- **Les dates ne sont pas toutes dans la base.** Celle d'un anniversaire est `peoples.date_of_birth`, celle de Noël ou de la fête des mères est calculée par l'API. `events.event_date` ne sert qu'aux autres événements, et reste vide tant que personne ne connaît la date. Il en va de même pour `wishlists.occasion_date`. Une liste d'envies n'est pas liée à la table `events`, qui contient les événements des proches. Sans l'année de naissance (`is_birth_year_known`), seuls le jour et le mois de `date_of_birth` sont justes.
 
 Le schéma complet, tel que dbmate le voit, est dans [db/schema.sql](db/schema.sql).
 
