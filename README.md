@@ -52,7 +52,7 @@ hollylist-database/
 | `events` | Les événements d'un utilisateur : Noël, les anniversaires, un mariage... datés ou non |
 | `event_peoples` | Les proches concernés par chaque événement |
 | `gifts` | Les cadeaux d'un proche : nom, description, événement, année, prix, lien, achat |
-| `app_locks` | Le code de l'application de chaque utilisateur (son empreinte, jamais le code) |
+| `app_locks` | Le code de l'application de chaque utilisateur (son empreinte, jamais le code). Une empreinte vide : l'utilisateur a choisi de s'en passer |
 | `push_subscriptions` | Les navigateurs qui reçoivent les rappels |
 | `sent_reminders` | Les rappels déjà envoyés à ces navigateurs |
 | `wishlists` | Les listes d'envies d'un utilisateur : chacune pour un événement d'une année (Noël 2026, une crémaillère...), ou pour toute l'année |
